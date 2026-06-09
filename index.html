@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>สต็อกสติ๊กเกอร์</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', monospace;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #6b7280;
+  --color-text-tertiary: #9ca3af;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f9fafb;
+  --color-border-secondary: #e5e7eb;
+  --color-border-tertiary: #f0f0f0;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+}
+body { background: #f3f4f6; min-height: 100vh; padding: 1.5rem; font-family: var(--font-sans); }
+.container { max-width: 1100px; margin: 0 auto; background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+.app { padding: 0; font-family: var(--font-sans); color: var(--color-text-primary); }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 10px; }
+.title { font-size: 20px; font-weight: 500; }
+.subtitle { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.sync-status { font-size: 11px; padding: 3px 10px; border-radius: 999px; font-weight: 500; }
+.sync-status.ok { background: #EAF3DE; color: #3B6D11; }
+.sync-status.loading { background: #E6F1FB; color: #185FA5; }
+.sync-status.error { background: #FCEBEB; color: #A32D2D; }
+.action-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.btn { padding: 8px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background 0.12s; font-family: var(--font-sans); }
+.btn:hover { background: var(--color-background-secondary); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.green { background: #EAF3DE; color: #3B6D11; border-color: #639922; font-weight: 500; }
+.btn.green:hover { background: #C0DD97; }
+.btn.orange { background: #FAECE7; color: #993C1D; border-color: #D85A30; font-weight: 500; }
+.btn.orange:hover { background: #F5C4B3; }
+.btn.blue { background: #E6F1FB; color: #185FA5; border-color: #378ADD; font-weight: 500; }
+.btn.blue:hover { background: #B5D4F4; }
+.btn.primary { background: #185FA5; color: #fff; border-color: #185FA5; }
+.btn.primary:hover { background: #0C447C; }
+.btn.red { background: #FCEBEB; color: #A32D2D; border-color: #E24B4A; }
+.btn.red:hover { background: #F7C1C1; }
+.btn.sm { padding: 4px 8px; font-size: 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+.stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 11px 13px; }
+.stat-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.stat-value { font-size: 20px; font-weight: 500; }
+.stat-value.warn { color: #BA7517; }
+.stat-value.danger { color: #A32D2D; }
+.controls { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+.controls input, .controls select { flex: 1; min-width: 120px; font-size: 13px; padding: 7px 9px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-family: var(--font-sans); }
+.table-outer { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow-x: auto; margin-bottom: 1.5rem; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 860px; }
+th { background: var(--color-background-secondary); color: var(--color-text-secondary); font-weight: 500; padding: 9px 10px; text-align: left; border-bottom: 0.5px solid var(--color-border-tertiary); white-space: nowrap; }
+td { padding: 8px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--color-background-secondary); }
+.badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+.badge.ok { background: #EAF3DE; color: #3B6D11; }
+.badge.low { background: #FAEEDA; color: #854F0B; }
+.badge.out { background: #FCEBEB; color: #A32D2D; }
+.cat-badge { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; white-space: nowrap; }
+.side-badges { display: flex; flex-direction: column; gap: 3px; }
+.side-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 11px; white-space: nowrap; width: fit-content; }
+.side-pill.front { background: #E6F1FB; color: #185FA5; }
+.side-pill.back  { background: #EEEDFE; color: #3C3489; }
+.side-pill.clear { background: #E1F5EE; color: #085041; }
+.side-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.side-pill.front .side-dot { background: #378ADD; }
+.side-pill.back  .side-dot { background: #7F77DD; }
+.side-pill.clear .side-dot { background: #1D9E75; }
+.empty { text-align: center; padding: 2rem; color: var(--color-text-secondary); font-size: 13px; }
+.section-title { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+.history { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+.history-header { background: var(--color-background-secondary); padding: 9px 14px; font-size: 12px; font-weight: 500; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.history-item { padding: 9px 14px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.history-item:last-child { border-bottom: none; }
+.tag { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; margin-left: 4px; font-weight: 500; }
+.tag.in { background: #EAF3DE; color: #3B6D11; }
+.tag.out2 { background: #FAECE7; color: #993C1D; }
+.td-actions { display: flex; gap: 3px; }
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.modal { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-secondary); padding: 1.25rem 1.5rem; width: 440px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
+.modal h3 { font-size: 15px; font-weight: 500; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+.modal-type-bar { display: flex; gap: 6px; margin-bottom: 1rem; }
+.modal-type-bar .btn { flex: 1; justify-content: center; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-group { margin-bottom: 10px; }
+.form-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 3px; display: block; }
+.form-input { width: 100%; font-size: 13px; padding: 7px 9px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-family: var(--font-sans); }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1rem; }
+.side-check-group { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.side-check { display: flex; align-items: center; gap: 5px; font-size: 13px; cursor: pointer; }
+.side-check input { width: 15px; height: 15px; cursor: pointer; }
+.divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 10px 0; }
+.c-perfume { background: #EEEDFE; color: #3C3489; }
+.c-oil { background: #FAEEDA; color: #854F0B; }
+.c-bodyclean { background: #EAF3DE; color: #3B6D11; }
+.c-faceclean { background: #E1F5EE; color: #085041; }
+.c-bbcream { background: #FBEAF0; color: #72243E; }
+.c-cream { background: #E6F1FB; color: #0C447C; }
+.c-symbol { background: #F1EFE8; color: #444441; }
+.tabs { display: flex; gap: 0; margin-bottom: 1.25rem; border-bottom: 1.5px solid var(--color-border-secondary); }
+.tab-btn { padding: 8px 18px; font-size: 13px; font-family: var(--font-sans); border: none; background: none; cursor: pointer; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1.5px; transition: color 0.12s; }
+.tab-btn:hover { color: var(--color-text-primary); }
+.tab-btn.active { color: #185FA5; border-bottom-color: #185FA5; font-weight: 500; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+.history-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 700px; }
+.history-table th { background: var(--color-background-secondary); color: var(--color-text-secondary); font-weight: 500; padding: 9px 10px; text-align: left; border-bottom: 0.5px solid var(--color-border-tertiary); white-space: nowrap; }
+.history-table td { padding: 8px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: middle; }
+.history-table tr:last-child td { border-bottom: none; }
+.history-table tr:hover td { background: var(--color-background-secondary); }
+.history-controls { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+.history-controls input, .history-controls select { font-size: 13px; padding: 7px 9px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-family: var(--font-sans); }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="app">
+  <div class="header">
+    <div>
+      <div class="title"><i class="ti ti-package"></i> สต็อกสติ๊กเกอร์</div>
+      <div class="subtitle">รับเข้า · เบิกออก · จัดการรายการสินค้า · ซิงค์กับ Airtable</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="sync-status loading" id="sync-status">⏳ กำลังโหลด...</span>
+      <button class="btn blue" onclick="loadFromAirtable()"><i class="ti ti-refresh"></i> รีเฟรช</button>
+      <button class="btn red" id="lock-btn" onclick="openPinModal()"><i class="ti ti-lock"></i> ล็อกอยู่</button>
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn green" onclick="isUnlocked ? openTxn('in') : openPinModal()"><i class="ti ti-package-import"></i> รับเข้า</button>
+    <button class="btn orange" onclick="isUnlocked ? openTxn('out') : openPinModal()"><i class="ti ti-package-export"></i> เบิกออก</button>
+    <button class="btn blue" onclick="isUnlocked ? openAdd() : openPinModal()"><i class="ti ti-circle-plus"></i> เพิ่มรายการสินค้า</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('stock')"><i class="ti ti-package"></i> สต็อกสินค้า</button>
+    <button class="tab-btn" id="tab-history-btn" onclick="switchTab('history')"><i class="ti ti-history"></i> ประวัติการเคลื่อนไหว</button>
+  </div>
+
+  <!-- Tab: สต็อก -->
+  <div class="tab-pane active" id="tab-stock">
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <input type="text" id="search" placeholder="ค้นหารหัส / ชื่อสินค้า..." oninput="render()" />
+    <select id="filter-cat" onchange="render()">
+      <option value="">ทุกหมวดหมู่</option>
+      <option value="น้ำหอม">น้ำหอม</option>
+      <option value="ออยล์">ออยล์</option>
+      <option value="ทำความสะอาดตัว">ทำความสะอาดตัว</option>
+      <option value="ทำความสะอาดหน้า">ทำความสะอาดหน้า</option>
+      <option value="ครีม BB">ครีม BB</option>
+      <option value="ครีม">ครีม</option>
+      <option value="สัญลักษณ์">สัญลักษณ์</option>
+      <option value="สเปร์ยปาก">สเปร์ยปาก</option>
+    </select>
+    <button class="btn" onclick="showAddCatModal()" style="white-space:nowrap;font-size:13px">+ หมวดหมู่</button>
+    <select id="filter-status" onchange="render()">
+      <option value="">ทุกสถานะ</option>
+      <option value="ok">ปกติ</option>
+      <option value="low">ใกล้หมด</option>
+      <option value="out">หมดสต๊อก</option>
+    </select>
+  </div>
+
+  <div class="table-outer">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:80px">รหัสสินค้า</th>
+          <th style="width:150px">สินค้า</th>
+          <th style="width:110px">หมวดหมู่</th>
+          <th style="width:65px;text-align:center">คงเหลือ</th>
+          <th style="width:80px">ขนาดบรรจุ</th>
+          <th style="width:90px">เลขที่ LOT</th>
+          <th style="width:140px">รายละเอียด</th>
+          <th style="width:75px">สถานะ</th>
+          <th style="width:100px">จัดการ</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  </div><!-- end tab-stock -->
+
+  <!-- Tab: ประวัติ -->
+  <div class="tab-pane" id="tab-history">
+    <div class="history-controls">
+      <input type="text" id="hist-search" placeholder="ค้นหารหัส / ชื่อสินค้า..." oninput="renderHistoryTab()" style="flex:1;min-width:140px" />
+      <select id="hist-type" onchange="renderHistoryTab()">
+        <option value="">ทุกประเภท</option>
+        <option value="in">รับเข้า</option>
+        <option value="out">เบิกออก</option>
+      </select>
+      <button class="btn red" onclick="if(confirm('ล้างประวัติทั้งหมด?')){history=[];saveHistory();renderHistoryTab();}"><i class="ti ti-trash"></i> ล้างประวัติ</button>
+      <span id="hist-count" style="font-size:12px;color:var(--color-text-secondary);white-space:nowrap"></span>
+    </div>
+    <div class="table-outer">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th style="width:120px">วันที่ / เวลา</th>
+            <th style="width:80px">รหัสสินค้า</th>
+            <th>ชื่อสินค้า</th>
+            <th style="width:80px">ประเภท</th>
+            <th style="width:70px;text-align:center">จำนวน</th>
+            <th>หมายเหตุ</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+    </div>
+  </div><!-- end tab-history -->
+</div>
+</div>
+
+<!-- Transaction modal -->
+<div id="txn-bg" class="modal-bg" style="display:none" onclick="closeBg('txn-bg',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 id="txn-title"><i class="ti ti-package-import"></i> รับเข้าสินค้า</h3>
+    <div class="modal-type-bar">
+      <button class="btn green" id="tab-in" onclick="setTxnMode('in')"><i class="ti ti-package-import"></i> รับเข้า</button>
+      <button class="btn" id="tab-out" onclick="setTxnMode('out')"><i class="ti ti-package-export"></i> เบิกออก</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">สินค้า</label>
+      <select class="form-input" id="txn-item" onchange="updateCurrent()"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">จำนวน</label>
+      <input class="form-input" id="txn-qty" type="number" min="1" placeholder="1" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">หมายเหตุ</label>
+      <input class="form-input" id="txn-note" placeholder="เช่น รับของจากซัพพลายเออร์" />
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;" id="txn-current"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="hide('txn-bg')">ยกเลิก</button>
+      <button class="btn primary" id="txn-save" onclick="confirmTxn()">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit item modal -->
+<div id="item-bg" class="modal-bg" style="display:none" onclick="closeBg('item-bg',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 id="item-title"><i class="ti ti-circle-plus"></i> เพิ่มรายการสินค้า</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">รหัสสินค้า</label>
+        <input class="form-input" id="f-code" placeholder="เช่น PF001" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">ชื่อสินค้า *</label>
+        <input class="form-input" id="f-name" placeholder="ชื่อสินค้า" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">หมวดหมู่</label>
+        <select class="form-input" id="f-cat"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ขนาดบรรจุ</label>
+        <input class="form-input" id="f-size" placeholder="เช่น 50ml, 100g" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">เลขที่ LOT</label>
+      <input class="form-input" id="f-lot" placeholder="เช่น LOT2024001" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">จำนวนคงเหลือ</label>
+        <input class="form-input" id="f-qty" type="number" min="0" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">จุดแจ้งเตือนใกล้หมด</label>
+        <input class="form-input" id="f-min" type="number" min="1" placeholder="10" />
+      </div>
+    </div>
+
+    <hr class="divider" />
+    <div class="form-group">
+      <label class="form-label">รายละเอียด (เลือกได้มากกว่า 1)</label>
+      <div class="side-check-group">
+        <label class="side-check"><input type="checkbox" id="d-front" /> ด้านหน้า</label>
+        <label class="side-check"><input type="checkbox" id="d-back" /> ด้านหลัง</label>
+        <label class="side-check"><input type="checkbox" id="d-clear" /> ใส</label>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="hide('item-bg')">ยกเลิก</button>
+      <button class="btn primary" id="item-save" onclick="saveItem()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN Modal -->
+<div id="pin-modal-bg" class="modal-bg" style="display:none">
+  <div class="modal" style="width:320px;text-align:center" onclick="event.stopPropagation()">
+    <h3 style="justify-content:center;margin-bottom:0.5rem"><i class="ti ti-lock"></i> ใส่ PIN</h3>
+    <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:1rem">กรุณาใส่ PIN 6 หลักเพื่อแก้ไขข้อมูล</p>
+    <input id="pin-input" type="password" inputmode="numeric" maxlength="6" class="form-input" style="text-align:center;font-size:22px;letter-spacing:8px;margin-bottom:8px" placeholder="••••••" onkeydown="if(event.key==='Enter')checkPin()" />
+    <div id="pin-error" style="display:none;color:#A32D2D;font-size:12px;margin-bottom:8px">❌ PIN ไม่ถูกต้อง กรุณาลองใหม่</div>
+    <div class="modal-actions" style="justify-content:center;gap:8px">
+      <button class="btn" onclick="hide('pin-modal-bg')">ยกเลิก</button>
+      <button class="btn primary" onclick="checkPin()"><i class="ti ti-lock-open"></i> ปลดล็อก</button>
+    </div>
+    <div style="margin-top:12px;border-top:0.5px solid var(--color-border-tertiary);padding-top:10px">
+      <button class="btn red btn sm" id="re-lock-btn" style="display:none;font-size:11px" onclick="lockApp();hide('pin-modal-bg')"><i class="ti ti-lock"></i> ล็อกอีกครั้ง</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Category Modal -->
+<div id="addcat-modal-bg" class="modal-bg" style="display:none" onclick="if(event.target===this)hide('addcat-modal-bg')">
+  <div class="modal" style="max-width:360px">
+    <h3 style="margin-bottom:1rem"><i class="ti ti-tag"></i> เพิ่มหมวดหมู่</h3>
+    <input id="new-cat-input" class="form-input" placeholder="ชื่อหมวดหมู่ใหม่..." style="margin-bottom:0.5rem" onkeydown="if(event.key==='Enter')addNewCategory()" />
+    <div id="cat-list-manage" style="margin:0.75rem 0;max-height:160px;overflow-y:auto"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="hide('addcat-modal-bg')">ปิด</button>
+      <button class="btn primary" onclick="addNewCategory()">+ เพิ่ม</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== CONFIG =====
+const CORRECT_PIN = '212224';
+const AT_TOKEN  = 'patdeAPIaCUIZMA0L.64b679be225e4ed4a3be7e1d9abfe3f4ce88d1ad480a3da1c4be8efd307ebc9b';
+const AT_BASE   = 'appkk8CQdIO97dyhO';
+const AT_TABLE  = 'tblTy4uPvoe5nUZfk';
+const AT_URL    = `https://api.airtable.com/v0/${AT_BASE}/${AT_TABLE}`;
+const AT_HDR    = { 'Authorization': `Bearer ${AT_TOKEN}`, 'Content-Type': 'application/json' };
+
+// ===== STATE =====
+const CAT_CLASS = {
+  'น้ำหอม':'c-perfume','ออยล์':'c-oil','ทำความสะอาดตัว':'c-bodyclean',
+  'ทำความสะอาดหน้า':'c-faceclean','ครีม BB':'c-bbcream','ครีม':'c-cream','สัญลักษณ์':'c-symbol','สเปร์ยปาก':'c-symbol'
+};
+
+const DEFAULT_CATS = ['น้ำหอม','ออยล์','ทำความสะอาดตัว','ทำความสะอาดหน้า','ครีม BB','ครีม','สัญลักษณ์','สเปร์ยปาก'];
+let customCats = JSON.parse(localStorage.getItem('customCats')||'[]');
+
+function allCats() { return [...DEFAULT_CATS, ...customCats]; }
+
+function populateCatDropdowns() {
+  const cats = allCats();
+  // filter dropdown
+  const fd = document.getElementById('filter-cat');
+  const fdVal = fd.value;
+  fd.innerHTML = '<option value="">ทุกหมวดหมู่</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  fd.value = fdVal;
+  // form dropdown
+  const fc = document.getElementById('f-cat');
+  const fcVal = fc.value;
+  fc.innerHTML = cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  if(fcVal) fc.value = fcVal;
+}
+
+function showAddCatModal() {
+  renderCatList();
+  document.getElementById('new-cat-input').value = '';
+  show('addcat-modal-bg');
+}
+
+function renderCatList() {
+  const el = document.getElementById('cat-list-manage');
+  if(customCats.length === 0){ el.innerHTML='<div style="color:#999;font-size:12px">ยังไม่มีหมวดหมู่ที่เพิ่มเอง</div>'; return; }
+  el.innerHTML = customCats.map((c,i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <span style="font-size:13px">${c}</span>
+      <button class="btn red" style="padding:2px 8px;font-size:11px" onclick="deleteCat(${i})">ลบ</button>
+    </div>`).join('');
+}
+
+function addNewCategory() {
+  const val = document.getElementById('new-cat-input').value.trim();
+  if(!val) return;
+  if(allCats().includes(val)){ alert('มีหมวดหมู่นี้อยู่แล้ว'); return; }
+  customCats.push(val);
+  localStorage.setItem('customCats', JSON.stringify(customCats));
+  populateCatDropdowns();
+  renderCatList();
+  document.getElementById('new-cat-input').value = '';
+}
+
+function deleteCat(i) {
+  customCats.splice(i,1);
+  localStorage.setItem('customCats', JSON.stringify(customCats));
+  populateCatDropdowns();
+  renderCatList();
+}
+let items = [];
+let history = JSON.parse(localStorage.getItem('stockHistory')||'[]');
+let editId = null;
+let txnMode = 'in';
+let isUnlocked = false;
+
+// ===== PIN =====
+function checkPin() {
+  const entered = document.getElementById('pin-input').value;
+  if (entered === CORRECT_PIN) {
+    isUnlocked = true;
+    hide('pin-modal-bg');
+    document.getElementById('lock-btn').innerHTML = '<i class="ti ti-lock-open"></i> ปลดล็อกแล้ว';
+    document.getElementById('lock-btn').className = 'btn green';
+    render();
+  } else {
+    document.getElementById('pin-error').style.display = 'block';
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-input').focus();
+  }
+}
+function openPinModal() {
+  document.getElementById('pin-input').value = '';
+  document.getElementById('pin-error').style.display = 'none';
+  document.getElementById('re-lock-btn').style.display = isUnlocked ? 'inline-flex' : 'none';
+  document.getElementById('pin-modal-bg').style.display = 'flex';
+  setTimeout(()=>document.getElementById('pin-input').focus(), 100);
+}
+function lockApp() {
+  isUnlocked = false;
+  document.getElementById('lock-btn').innerHTML = '<i class="ti ti-lock"></i> ล็อกอยู่';
+  document.getElementById('lock-btn').className = 'btn red';
+  render();
+}
+
+// ===== HELPERS =====
+function status(i) { return i.qty===0?'out':i.qty<=i.min?'low':'ok'; }
+function statusLabel(s) { return s==='ok'?'ปกติ':s==='low'?'ใกล้หมด':'หมดสต๊อก'; }
+function now() { return new Date().toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}); }
+function show(id) { document.getElementById(id).style.display='flex'; }
+function hide(id) { document.getElementById(id).style.display='none'; }
+function closeBg(id,e) { if(e.target===document.getElementById(id)) hide(id); }
+function fmt(n) { return Number(n).toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2}); }
+function setSyncStatus(state, text) {
+  const el = document.getElementById('sync-status');
+  el.className = 'sync-status ' + state;
+  el.textContent = text;
+}
+
+// ===== AIRTABLE =====
+// Field mapping: Airtable "Name" = ชื่อสินค้า, "Notes" = รหัสสินค้า
+// Custom fields: Category, Size, Qty, MinQty, Price, Front, Back, Clear
+function recordToItem(r) {
+  return {
+    id: r.id,
+    name: r.fields['Name'] || '',
+    code: r.fields['Code'] || r.fields['Notes'] || '',
+    cat: r.fields['Category'] || 'สัญลักษณ์',
+    size: r.fields['Size'] || '-',
+    lot: r.fields['LotNumber'] || '',
+    qty: r.fields['Qty'] || 0,
+    min: r.fields['MinQty'] || 5,
+    price: r.fields['Price'] || 0,
+    detail: {
+      front: r.fields['Front'] || false,
+      back: r.fields['Back'] || false,
+      clear: r.fields['Clear'] || false,
+    }
+  };
+}
+
+function itemToFields(data) {
+  // Only send fields that exist in Airtable
+  // Primary field must be "Name"
+  const fields = {
+    Name: data.name,
+    Category: data.cat,
+    Size: data.size,
+    Qty: data.qty,
+    MinQty: data.min,
+    Price: data.price,
+    Front: data.front,
+    Back: data.back,
+    Clear: data.clear,
+  };
+  // Try to save code in Code field (may exist or not)
+  if (data.code) fields['Code'] = data.code;
+  return fields;
+}
+
+async function atFetch(path, method='GET', body=null) {
+  const opts = { method, headers: AT_HDR };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(AT_URL + path, opts);
+  const text = await res.text();
+  if (!res.ok) throw new Error(text);
+  return JSON.parse(text);
+}
+
+async function loadFromAirtable() {
+  setSyncStatus('loading', '⏳ กำลังโหลด...');
+  try {
+    let all = [], offset = null;
+    do {
+      const data = await atFetch('?pageSize=100' + (offset?`&offset=${offset}`:''));
+      all = all.concat(data.records);
+      offset = data.offset || null;
+    } while (offset);
+
+    // Filter out junk records (records where Name matches known field names)
+    const fieldNames = ['Code','Category','Size','Qty','MinQty','Price','Front','Back','Clear','Notes','Assignee','Status','Attachments'];
+    const junk = all.filter(r => fieldNames.includes(r.fields['Name']) || (!r.fields['Name'] && !r.fields['Category']));
+    
+    if (junk.length > 0) {
+      // Delete junk records in batches of 10
+      for (let i = 0; i < junk.length; i += 10) {
+        const batch = junk.slice(i, i+10).map(r=>r.id);
+        const qs = batch.map(id=>`records[]=${id}`).join('&');
+        await fetch(`${AT_URL}?${qs}`, { method: 'DELETE', headers: AT_HDR });
+      }
+      // Reload after cleanup
+      all = all.filter(r => !junk.find(j=>j.id===r.id));
+    }
+
+    items = all.map(recordToItem).filter(i => i.name); // only items with a name
+    setSyncStatus('ok', '✅ ซิงค์แล้ว');
+    render();
+  } catch(e) {
+    setSyncStatus('error', '❌ โหลดไม่สำเร็จ');
+    alert('โหลดไม่สำเร็จ: ' + e.message);
+  }
+}
+
+// ===== TABS =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  if(tab==='stock'){
+    document.querySelector('.tab-btn:first-child').classList.add('active');
+    document.getElementById('tab-stock').classList.add('active');
+  } else {
+    document.getElementById('tab-history-btn').classList.add('active');
+    document.getElementById('tab-history').classList.add('active');
+    renderHistoryTab();
+  }
+}
+
+function renderHistoryTab() {
+  const q = (document.getElementById('hist-search').value||'').toLowerCase();
+  const t = document.getElementById('hist-type').value;
+  const filtered = [...history].reverse().filter(h=>
+    (!q || h.name.toLowerCase().includes(q) || (h.code||'').toLowerCase().includes(q)) &&
+    (!t || h.type===t)
+  );
+  document.getElementById('hist-count').textContent = `${filtered.length} รายการ`;
+  const tbody = document.getElementById('history-tbody');
+  if(!filtered.length){
+    tbody.innerHTML=`<tr><td colspan="6" class="empty">ยังไม่มีประวัติการเคลื่อนไหว</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(h=>`
+    <tr>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-tertiary);white-space:nowrap">${h.time}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary)">${h.code||'-'}</td>
+      <td style="font-weight:500">${h.name}</td>
+      <td><span class="tag ${h.type==='in'?'in':'out2'}">${h.type==='in'?'รับเข้า':'เบิกออก'}</span></td>
+      <td style="text-align:center;font-weight:500">${h.qty}</td>
+      <td style="color:var(--color-text-secondary)">${h.note||'-'}</td>
+    </tr>`).join('');
+}
+
+// ===== RENDER =====
+function renderDetailPills(detail) {
+  let html = '<div class="side-badges">';
+  if(detail.front) html += '<span class="side-pill front"><span class="side-dot"></span>ด้านหน้า</span>';
+  if(detail.back)  html += '<span class="side-pill back"><span class="side-dot"></span>ด้านหลัง</span>';
+  if(detail.clear) html += '<span class="side-pill clear"><span class="side-dot"></span>ใส</span>';
+  if(!detail.front && !detail.back && !detail.clear) html += '<span style="color:var(--color-text-tertiary);font-size:11px">-</span>';
+  html += '</div>';
+  return html;
+}
+
+function renderStats() {
+  const total=items.length, low=items.filter(i=>status(i)==='low').length,
+    out=items.filter(i=>status(i)==='out').length, totalQty=items.reduce((a,i)=>a+i.qty,0);
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="stat-label">สินค้าทั้งหมด</div><div class="stat-value">${total}</div></div>
+    <div class="stat"><div class="stat-label">จำนวนรวม</div><div class="stat-value">${totalQty}</div></div>
+    <div class="stat"><div class="stat-label">ใกล้หมด</div><div class="stat-value warn">${low}</div></div>
+    <div class="stat"><div class="stat-label">หมดสต๊อก</div><div class="stat-value danger">${out}</div></div>`;
+}
+
+function render() {
+  renderStats();
+  const q=document.getElementById('search').value.toLowerCase();
+  const fc=document.getElementById('filter-cat').value;
+  const fs=document.getElementById('filter-status').value;
+  const filtered=items.filter(i=>
+    (i.name.toLowerCase().includes(q)||i.code.toLowerCase().includes(q))&&
+    (!fc||i.cat===fc)&&(!fs||status(i)===fs)
+  );
+  const tbody=document.getElementById('tbody');
+  tbody.innerHTML = filtered.length===0
+    ? `<tr><td colspan="9" class="empty">${items.length===0?'ยังไม่มีสินค้า กด "เพิ่มรายการสินค้า" เพื่อเริ่มต้น':'ไม่พบสินค้า'}</td></tr>`
+    : filtered.map(item=>{
+        const s=status(item);
+        const cc=CAT_CLASS[item.cat]||'c-symbol';
+        const locked = !isUnlocked;
+        return `<tr>
+          <td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary)">${item.code}</td>
+          <td style="font-weight:500">${item.name}</td>
+          <td><span class="cat-badge ${cc}">${item.cat}</span></td>
+          <td style="text-align:center;font-weight:500">${item.qty}</td>
+          <td style="color:var(--color-text-secondary)">${item.size}</td>
+          <td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary)">${item.lot||'<span style="color:var(--color-text-tertiary)">-</span>'}</td>
+          <td>${renderDetailPills(item.detail)}</td>
+          <td><span class="badge ${s}">${statusLabel(s)}</span></td>
+          <td><div class="td-actions">
+            <button class="btn sm green" onclick="${locked?'openPinModal()':'openTxnFor(\''+item.id+'\',\'in\')'}" title="รับเข้า"><i class="ti ti-package-import"></i></button>
+            <button class="btn sm orange" onclick="${locked?'openPinModal()':'openTxnFor(\''+item.id+'\',\'out\')'}" title="เบิกออก"><i class="ti ti-package-export"></i></button>
+            <button class="btn sm" onclick="${locked?'openPinModal()':'openEdit(\''+item.id+'\')'}" title="แก้ไข"><i class="ti ti-edit"></i></button>
+            <button class="btn sm red" onclick="${locked?'openPinModal()':'deleteItem(\''+item.id+'\')'}" title="ลบ"><i class="ti ti-trash"></i></button>
+          </div></td>
+        </tr>`;
+      }).join('');
+}
+
+function renderHistory() {
+  const box=document.getElementById('history-box');
+  if(box) {
+    if(!history.length){box.innerHTML=`<div class="empty" style="padding:1rem">ยังไม่มีประวัติ</div>`;return;}
+    box.innerHTML=`<div class="history-header">ล่าสุด ${Math.min(10,history.length)} รายการ</div>`
+      +[...history].reverse().slice(0,10).map(h=>`
+        <div class="history-item">
+          <div>
+            <span style="font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-mono)">${h.code}</span>
+            <span style="font-weight:500;margin-left:6px">${h.name}</span>
+            <span class="tag ${h.type==='in'?'in':'out2'}">${h.type==='in'?'รับเข้า':'เบิกออก'} ${h.qty}</span>
+            ${h.note?`<span style="color:var(--color-text-secondary)"> · ${h.note}</span>`:''}
+          </div>
+          <span style="color:var(--color-text-tertiary);font-size:11px">${h.time}</span>
+        </div>`).join('');
+  }
+}
+
+function saveHistory() {
+  // Keep last 500 entries
+  if(history.length > 500) history = history.slice(-500);
+  localStorage.setItem('stockHistory', JSON.stringify(history));
+}
+
+// ===== TRANSACTION =====
+function buildItemSelect(selectedId) {
+  return items.map(i=>`<option value="${i.id}"${i.id===selectedId?' selected':''}>[${i.code||'-'}] ${i.name} (คงเหลือ: ${i.qty})</option>`).join('');
+}
+function updateCurrent() {
+  const sel=document.getElementById('txn-item');
+  if(!sel||!sel.value) return;
+  const item=items.find(i=>i.id===sel.value);
+  if(item) document.getElementById('txn-current').textContent=`คงเหลือ: ${item.qty} | ขนาด: ${item.size}`;
+}
+function setTxnMode(mode) {
+  txnMode=mode;
+  document.getElementById('tab-in').className=mode==='in'?'btn green':'btn';
+  document.getElementById('tab-out').className=mode==='out'?'btn orange':'btn';
+  document.getElementById('txn-title').innerHTML=mode==='in'
+    ?'<i class="ti ti-package-import"></i> รับเข้าสินค้า'
+    :'<i class="ti ti-package-export"></i> เบิกออกสินค้า';
+  const btn=document.getElementById('txn-save');
+  btn.textContent=mode==='in'?'ยืนยันรับเข้า':'ยืนยันเบิกออก';
+  btn.className=mode==='in'?'btn primary':'btn orange';
+}
+function openTxn(mode) {
+  if(!items.length){alert('ยังไม่มีสินค้า กรุณาเพิ่มสินค้าก่อน');return;}
+  document.getElementById('txn-item').innerHTML=buildItemSelect(items[0]?.id);
+  document.getElementById('txn-qty').value='';
+  document.getElementById('txn-note').value='';
+  document.getElementById('txn-bg').style.display='flex';
+  setTxnMode(mode);
+  updateCurrent();
+  document.getElementById('txn-qty').focus();
+}
+function openTxnFor(id,mode) {
+  document.getElementById('txn-item').innerHTML=buildItemSelect(id);
+  document.getElementById('txn-qty').value='';
+  document.getElementById('txn-note').value='';
+  document.getElementById('txn-bg').style.display='flex';
+  setTxnMode(mode);
+  updateCurrent();
+  document.getElementById('txn-qty').focus();
+}
+async function confirmTxn() {
+  const itemId=document.getElementById('txn-item').value;
+  const qty=parseInt(document.getElementById('txn-qty').value);
+  const note=document.getElementById('txn-note').value.trim();
+  if(!qty||qty<1){document.getElementById('txn-qty').focus();return;}
+  const item=items.find(i=>i.id===itemId);
+  if(!item) return;
+  const newQty = txnMode==='in' ? item.qty+qty : Math.max(0,item.qty-qty);
+  setSyncStatus('loading','⏳ กำลังบันทึก...');
+  hide('txn-bg');
+  try {
+    await atFetch('/'+item.id, 'PATCH', { fields: { Qty: newQty } });
+    item.qty = newQty;
+    history.push({code:item.code,name:item.name,type:txnMode,qty,note,time:now()});
+    saveHistory();
+    setSyncStatus('ok','✅ ซิงค์แล้ว');
+    render();
+  } catch(e) {
+    setSyncStatus('error','❌ บันทึกไม่สำเร็จ');
+    alert('บันทึกไม่สำเร็จ: ' + e.message);
+  }
+}
+
+// ===== ADD / EDIT =====
+function openAdd() {
+  editId=null;
+  document.getElementById('item-title').innerHTML='<i class="ti ti-circle-plus"></i> เพิ่มรายการสินค้า';
+  document.getElementById('item-save').textContent='บันทึก';
+  ['f-code','f-name','f-size','f-lot'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-qty').value='0';
+  document.getElementById('f-min').value='10';
+
+  document.getElementById('f-cat').value='น้ำหอม';
+  document.getElementById('d-front').checked=false;
+  document.getElementById('d-back').checked=false;
+  document.getElementById('d-clear').checked=false;
+  document.getElementById('item-bg').style.display='flex';
+  document.getElementById('f-name').focus();
+}
+function openEdit(id) {
+  editId=id;
+  const i=items.find(x=>x.id===id);
+  document.getElementById('item-title').innerHTML='<i class="ti ti-edit"></i> แก้ไขสินค้า';
+  document.getElementById('item-save').textContent='บันทึกการแก้ไข';
+  document.getElementById('f-code').value=i.code;
+  document.getElementById('f-name').value=i.name;
+  document.getElementById('f-cat').value=i.cat;
+  document.getElementById('f-size').value=i.size==='−'?'':i.size;
+  document.getElementById('f-lot').value=i.lot||'';
+  document.getElementById('f-qty').value=i.qty;
+  document.getElementById('f-min').value=i.min;
+
+  document.getElementById('d-front').checked=i.detail.front;
+  document.getElementById('d-back').checked=i.detail.back;
+  document.getElementById('d-clear').checked=i.detail.clear;
+  document.getElementById('item-bg').style.display='flex';
+}
+async function saveItem() {
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){document.getElementById('f-name').focus();return;}
+  const code=document.getElementById('f-code').value.trim();
+  const fields={
+    Name: name,
+    Category: document.getElementById('f-cat').value,
+    Size: document.getElementById('f-size').value.trim()||'-',
+    LotNumber: document.getElementById('f-lot').value.trim(),
+    Qty: Math.max(0,parseInt(document.getElementById('f-qty').value)||0),
+    MinQty: Math.max(1,parseInt(document.getElementById('f-min').value)||10),
+    Front: document.getElementById('d-front').checked,
+    Back: document.getElementById('d-back').checked,
+    Clear: document.getElementById('d-clear').checked,
+  };
+  // Add Code only if the field exists in Airtable (will be ignored if not)
+  if(code) fields['Code'] = code;
+  
+  hide('item-bg');
+  setSyncStatus('loading','⏳ กำลังบันทึก...');
+  try {
+    if(editId) {
+      const rec = await atFetch('/'+editId, 'PATCH', { fields });
+      const item = items.find(i=>i.id===editId);
+      Object.assign(item, recordToItem(rec));
+    } else {
+      const data = await atFetch('', 'POST', { records: [{ fields }] });
+      items.push(recordToItem(data.records[0]));
+    }
+    setSyncStatus('ok','✅ ซิงค์แล้ว');
+    render();
+  } catch(e) {
+    // If Code field doesn't exist, retry without it
+    if(e.message.includes('UNKNOWN_FIELD_NAME') && fields['Code']) {
+      delete fields['Code'];
+      try {
+        setSyncStatus('loading','⏳ กำลังบันทึก...');
+        if(editId) {
+          const rec = await atFetch('/'+editId, 'PATCH', { fields });
+          const item = items.find(i=>i.id===editId);
+          Object.assign(item, recordToItem(rec));
+        } else {
+          const data = await atFetch('', 'POST', { records: [{ fields }] });
+          items.push(recordToItem(data.records[0]));
+        }
+        setSyncStatus('ok','✅ ซิงค์แล้ว');
+        render();
+        return;
+      } catch(e2) {
+        setSyncStatus('error','❌ บันทึกไม่สำเร็จ');
+        alert('บันทึกไม่สำเร็จ: ' + e2.message);
+        return;
+      }
+    }
+    setSyncStatus('error','❌ บันทึกไม่สำเร็จ');
+    alert('บันทึกไม่สำเร็จ: ' + e.message);
+  }
+}
+async function deleteItem(id) {
+  if(!confirm('ลบสินค้านี้?')) return;
+  setSyncStatus('loading','⏳ กำลังลบ...');
+  try {
+    await fetch(`${AT_URL}/${id}`, { method:'DELETE', headers: AT_HDR });
+    items = items.filter(i=>i.id!==id);
+    setSyncStatus('ok','✅ ซิงค์แล้ว');
+    render();
+  } catch(e) {
+    setSyncStatus('error','❌ ลบไม่สำเร็จ');
+    alert('ลบไม่สำเร็จ: ' + e.message);
+  }
+}
+
+// ===== INIT =====
+populateCatDropdowns();
+loadFromAirtable();
+</script>
+</body>
+</html>
